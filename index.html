@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Toko Buku Tosca - Marketplace Style</title>
+  <style>
+    :root{
+      --tosca:#1abc9c;
+      --tosca-700:#159a83;
+      --gelap:#117a65;
+      --bg:#f0fffc;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, Arial, sans-serif}
+    body{background:var(--bg);color:var(--text);line-height:1.4}
+
+    /* Header & Navbar */
+    header{background:linear-gradient(90deg,var(--tosca),var(--tosca-700));color:white;padding:18px}
+    .topbar{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand h1{font-size:20px}
+    nav{background:transparent;margin-top:8px}
+    .nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 0;position:sticky;top:0;z-index:40}
+    .nav-inner.sticky{box-shadow:0 6px 18px rgba(0,0,0,0.08);backdrop-filter:blur(6px)}
+    .nav-links{display:flex;gap:12px}
+    .nav-links a{color:white;text-decoration:none;padding:8px;border-radius:8px;font-weight:600}
+
+    /* Search bar */
+    .search{flex:1;display:flex;gap:8px;align-items:center}
+    .search input{flex:1;padding:10px;border-radius:10px;border:none;outline:none}
+    .search button{background:var(--gelap);border:none;color:white;padding:10px 14px;border-radius:10px;font-weight:700}
+
+    /* Container */
+    .container{max-width:1100px;margin:22px auto;padding:0 16px}
+
+    /* Hero / Slider */
+    .slider{position:relative;overflow:hidden;border-radius:12px}
+    .slides{display:flex;transition:transform 0.6s ease}
+    .slide{min-width:100%;display:flex;align-items:center;gap:20px;padding:28px;background:linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.02));}
+    .slide img{max-width:320px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.12)}
+    .slider .dots{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:8px}
+    .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.6);cursor:pointer}
+    .dot.active{background:var(--tosca-700)}
+
+    /* Grid of products */
+    h2.section-title{margin:18px 0;font-size:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(16,24,40,0.06);transition:transform .18s,box-shadow .18s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 12px 24px rgba(16,24,40,0.12)}
+    .card img{width:100%;height:260px;object-fit:cover;border-radius:8px}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .price{font-weight:800;color:var(--tosca-700)}
+    .btn{background:var(--tosca);border:none;padding:8px 12px;border-radius:8px;color:white;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid var(--tosca);color:var(--tosca)}
+
+    /* Badge */
+    .badge{position:absolute;background:var(--tosca-700);color:white;padding:6px 10px;border-radius:8px;font-weight:700;margin-top:-6px}
+
+    /* Modal product detail */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal .panel{background:white;padding:18px;border-radius:12px;max-width:900px;width:100%;display:flex;gap:18px}
+    .modal img{max-width:320px;height:auto;border-radius:8px}
+
+    /* Cart drawer */
+    .cart-drawer{position:fixed;right:0;top:0;height:100vh;width:360px;background:white;box-shadow:-8px 0 24px rgba(0,0,0,0.12);transform:translateX(110%);transition:transform .28s;padding:18px;z-index:60}
+    .cart-drawer.open{transform:translateX(0)}
+    .cart-item{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .cart-item img{width:64px;height:86px;object-fit:cover;border-radius:6px}
+
+    /* Footer */
+    footer{margin-top:36px;background:var(--gelap);color:white;padding:18px;border-radius:8px}
+
+    /* Utilities */
+    .flex{display:flex;gap:12px}
+    .right{margin-left:auto}
+
+    /* Dark mode */
+    body.dark{background:#0f1724;color:#e6eef5}
+    body.dark header{background:#081826}
+    body.dark .card{background:#071028;color:#d7eef7}
+    body.dark .nav-links a{color:#e6f7f1}
+
+    /* Responsive */
+    @media(max-width:700px){
+      .hero-text{font-size:14px}
+      .card img{height:200px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="Teal Books App Icon.jpeg" alt="logo" style="width:56px;height:56px;object-fit:cover;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15)">
+        <div>
+          <h1>Toko Buku Tosca</h1>
+          <div style="font-size:13px;opacity:0.92">Buku lengkap & harga miring — gaya marketplace</div>
+        </div>
+      </div>
+
+      <div class="flex" style="align-items:center">
+        <div style="display:flex;align-items:center;gap:10px">
+          <label for="darkToggle" style="font-size:13px">Dark</label>
+          <input type="checkbox" id="darkToggle">
+        </div>
+        <button class="btn" id="openCart">Keranjang (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-inner" id="navbar">
+        <div class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#galeri">Galeri</a>
+          <a href="#about">Tentang</a>
+          <a href="#kontak">Kontak</a>
+        </div>
+
+        <div class="search" style="margin-left:12px">
+          <input type="search" id="search" placeholder="Cari buku Tere Liye BUMI...">
+          <button id="searchBtn">Cari</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container" id="home">
+    <!-- Slider / Hero -->
+    <section class="slider" id="slider">
+      <div class="slides" id="slides">
+        <div class="slide">
+          <div>
+            <h2 style="font-size:26px;margin-bottom:8px">Promo Mingguan: Diskon Sampai 50%!</h2>
+            <p class="hero-text">Nikmati diskon besar pada Toko Buku Tosca setiap akhir pekan. Gratis ongkir untuk pembelian di atas Rp150.000.</p>
+            <div style="margin-top:12px"><button class="btn" onclick="document.getElementById('galeri').scrollIntoView({behavior:'smooth'})">Belanja Sekarang</button></div>
+          </div>
+          <img src="bumser/_ (10).jpeg" alt="promo1">
+        </div>
+        <div class="slide">
+          <div>
+            <h2 style="font-size:26px;margin-bottom:8px">!PERHATIAN UNTUK PARA PENGUNJUNG LAMAN INI!</h2>
+            <p class="hero-text">ini bukan laman asli, hanya model marketplace untuk tugas akhir sekolah menengah akhir swasta yayasan perguruan islam darul hikmah. harap bijak dalam membaca</p>
+            <div style="margin-top:12px"><button class="btn" onclick="document.getElementById('galeri').scrollIntoView({behavior:'smooth'})">Belanja Sekarang</button></div>
+            </div>
+          <img src="bumser/nduul karina 2.jpg" alt="promo1">
+          </div>
+        <div class="slide">
+          <div>
+            <h2 style="font-size:26px;margin-bottom:8px">Pilihan Editor: Buku Best Seller</h2>
+            <p class="hero-text">Rekomendasi bulanan dari tim kami — koleksi buku terlaris dan terbaru.</p>
+            <div style="margin-top:12px"><button class="btn" onclick="document.getElementById('galeri').scrollIntoView({behavior:'smooth'})">Lihat Koleksi</button></div>
+          </div>
+          <img src="bumser/cover buku ter liye Hana-Tara-Hata.jpeg" alt="promo2">
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- Produk -->
+    <h2 class="section-title" id="galeri">Galeri Buku</h2>
+    <div class="grid" id="productGrid">
+      <!-- Kartu buku akan diinject lewat JS -->
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+      <button class="btn" id="loadMore">Tambah Buku</button>
+      <select id="sort" style="padding:8px;border-radius:8px">
+        <option value="default">Urutkan: Rekomendasi</option>
+        <option value="price-asc">Harga: Rendah ke Tinggi</option>
+        <option value="price-desc">Harga: Tinggi ke Rendah</option>
+      </select>
+    </div>
+
+    <h2 class="section-title">Tentang Kami</h2>
+    <p>Toko Buku Tosca adalah contoh website penjualan buku bergaya marketplace. Situs ini dibuat untuk tugas akhir semester dan menampilkan fitur-fitur seperti pencarian, keranjang sederhana, detail produk, upload gambar, slider, serta dark mode. Jadi toko ini tidak sepenuhnya ada, cuma model contoh untuk ujian praktek yang BAPAK ANDI NAUFAL minta.</p>
+
+    <h2 class="section-title" id="kontak">Kontak</h2>
+    <p>Email: tokobuku.tosca@gmail.com | whatsaapp: 0851-XXX9-XXXX</p>
+  </main>
+
+  <!-- Modal Detail -->
+  <div class="modal" id="modal">
+    <div class="panel">
+      <div style="flex:1">
+        <img id="modalImg" src="https://via.placeholder.com/320x420?text=Cover" alt="cover">
+      </div>
+      <div style="flex:1">
+        <h3 id="modalTitle">Judul Buku</h3>
+        <p id="modalDesc" style="color:var(--muted)">Deskripsi singkat buku...</p>
+        <p class="price" id="modalPrice">Rp0</p>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" id="modalAdd">Tambah ke Keranjang</button>
+          <button class="btn ghost" onclick="closeModal()">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <h3>Keranjangmu</h3>
+    <div id="cartItems" style="margin-top:12px"></div>
+    <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center">
+      <strong>Total:</strong>
+      <strong id="cartTotal">Rp0</strong>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn" id="checkout">Checkout</button>
+      <button class="btn ghost" id="closeCart">Tutup</button>
+    </div>
+  </aside>
+
+  <footer class="container">
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <h4>Toko Buku Tosca</h4>
+        <p style="max-width:320px">katalog untuk membeli berbagai jenis buku BUMI SERIES-Tere Liye secara online dengan cepat, aman, dan bersahaja.</p>
+      </div>
+      <div style="min-width:180px">
+        <h4>Alamat</h4>
+        <p>Jl. Summarecon barat No.12, Kota Bandung</p>
+      </div>
+      <div style="min-width:220px">
+        <h4>Info</h4>
+        <p><ul>
+          <li>Email: tokobuku.tosca@gmail.com</li>
+          <li>instagram: tokobukutoscabandung.id</li>
+          <li>tiktok: tokbuk.tosca</li>
+        </ul>
+
+          </p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:12px;color:rgba(255,255,255,0.86)">Dibuat oleh: KARINA FIRLY KENESHIA • Kelas: XII-C IPA • Sumber bantuan: ChatGPT-Pinterest</div>
+  </footer>
+
+  <script>
+    // Data contoh produk
+    let products = [
+    {id:1, title:'Tere Liye Bumi Series; BUMI', price:105000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/_ (10).jpeg'},
+    {id:2, title:'Tere Liye Bumi Series; BULAN', price:102000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/_ (11).jpeg'},
+    {id:3, title:'Tere Liye Bumi Series; MATAHARI', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Matahari.jpeg'},
+    {id:4, title:'Tere Liye Bumi Series; BINTANG', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Goodreads.jpeg'},
+    {id:5, title:'Tere Liye Bumi Series; CEROS & BATOZAR', price:102000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/_ (12).jpeg'},
+    {id:6, title:'Tere Liye Bumi Series; KOMET', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Goodreads (1).jpeg'},
+    {id:7, title:'Tere Liye Bumi Series; KOMET MINOR', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Komet Minor.jpeg'},
+    {id:8, title:'Tere Liye Bumi Series; SELENA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Selena.jpeg'},
+    {id:9, title:'Tere Liye Bumi Series; NEBULA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Nebula.jpeg'},
+    {id:10, title:'Tere Liye Bumi Series; SI PUTIH', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye si putih.jpeg'},
+
+    {id:11, title:'Tere Liye Bumi Series; LUMPU', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/_ (13).jpeg'},
+    {id:12, title:'Tere Liye Bumi Series; BIBIGIL', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye Bibigill.jpeg'},
+    {id:13, title:'Tere Liye Bumi Series; SAGARAS', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye Sagaras.jpeg'},
+    {id:14, title:'Tere Liye Bumi Series; MATAHARI MINOR', price:102000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye matahari minor.jpeg'},
+    {id:15, title:'Tere Liye Bumi Series; ILY', price:105000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye ILY.jpeg'},
+    {id:16, title:'Tere Liye Bumi Series; ALDEBARAN bagian 1', price:105000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye Aldebaran Bagian 1.jpeg'},
+    {id:17, title:'Tere Liye Bumi Series; HANA TARA HATA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/cover buku ter liye Hana-Tara-Hata.jpeg'},
+    {id:18, title:'Tere Liye Series Aksi; PULANG', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 20.35.27.png'},
+    {id:19, title:'Tere Liye Series Aksi; PERGI', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Pergi - Tere Liye.jpeg'},
+    {id:20, title:'Tere Liye Series Aksi; PULANG-PERGI', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Pulang-Pergi - Tere Liye (1).jpeg'},
+
+    {id:21, title:'Tere Liye Series Aksi; NEGERI PARA BEDEBAH', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Negeri para Bedebah - Tere Liye.jpeg'},
+    {id:22, title:'Tere Liye Series Aksi; NEGERI DIUJUNG TANDUK', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 20.37.03.png'},
+    {id:23, title:'Tere Liye Series Aksi; BEDEBAH DIUJUNG TANDUK', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 20.36.41.png'},
+    {id:24, title:'Tere Liye Series Aksi; TANAH PARA BANDIT', price:102000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 20.55.19.png'},
+    {id:25, title:'Tere Liye Series Aksi; BANDIT-BANDIT BERKELAS', price:105000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 20.38.03.png'},
+    {id:26, title:'Tere Liye Series Anak Nusantara; SI ANAK SPESIAL', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 21.07.25.png'},
+    {id:27, title:'Tere Liye Series Anak Nusantara; SI ANAK PINTAR', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 21.50.32.png'},
+    {id:28, title:'Tere Liye Series Anak Nusantara; SI ANAK PEMBERANI', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 21.48.47.png'},
+    {id:29, title:'Tere Liye Series Anak Nusantara; SI ANAK KUAT', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.16.19.png'},
+    {id:30, title:'Tere Liye Series Anak Nusantara; SI ANAK CAHAYA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.34.11.png'},
+
+    {id:31, title:'Tere Liye Series Anak Nusantara; SI ANAK BADAI', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.34.59.png'},
+    {id:32, title:'Tere Liye Series Anak Nusantara; SI ANAK PELANGI', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 21.48.16.png'},
+    {id:33, title:'Tere Liye Series Anak Nusantara; SI ANAK SAVANA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 21.46.54.png'},
+    {id:34, title:'Tere Liye RINDU', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.36.33.png'},
+    {id:35, title:'Tere Liye TENTANG KAMU', price:109000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.08.07.png'},
+    {id:36, title:'Tere Liye JANJI', price:105000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.18.40.png'},
+    {id:37, title:'Tere Liye HELLO', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Hello.jpeg'},
+    {id:38, title:'Tere Liye SELAMAT TINGGAL', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/selamat tinggal.jpeg'},
+    {id:39, title:'Tere Liye AYAHKU BUKAN PEMBOHONG', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/_ (15).jpeg'},
+    {id:40, title:'Tere Liye SEBELAS', price:102000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.31.53.png'},
+
+    {id:41, title:'Tere Liye DIA ADALAH KAKAKKU', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.42.23.png'},
+    {id:42, title:'Tere Liye HARGA SEBUAH PERCAYA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.33.28.png'},
+    {id:43, title:'Tere Liye DAUN YANG JATUH TAK PERNAH MEMBENCI ANGIN', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.32.25.png'},
+    {id:44, title:'Tere Liye HAFALN SURAT DELISA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.35.16.png'},
+    {id:45, title:'Tere Liye RASA', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.15.26.png'},
+    {id:46, title:'Tere Liye KAU AKU DAN SEPUCUK ANGPAU MERAH', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.30.58.png'},
+    {id:47, title:'Tere Liye TERUSLAH BODOH JANGAN PINTAR', price:105000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.35.52.png'},
+    {id:48, title:'Tere Liye MOGA BUNDA DISAYANG ALLAH', price:100000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-26 at 21.51.25.png'},
+    {id:49, title:'Tere Liye SUNSET BERSAMA ROSIE', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll,', img:'bumser/Screenshot 2025-11-28 at 20.32.58.png'},
+    {id:50, title:'Tere Liye REMBULAN TENGGELAM DI WAJAHMU', price:99000, desc:'jangan dibawa serius, ini hanya tugas akhir informatika, saya tiadk benar-benar berjualan buku disini. Dimohon kerjasamanya untuk mengerti. Terimakasih banyak. Lov u alll.', img:'bumser/Screenshot 2025-11-28 at 20.42.54.png'},
+   ]
+
+
+    // Render products
+    const grid = document.getElementById('productGrid');
+    function renderProducts(list){
+      grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div style="position:relative">
+            <span class="badge">-10%</span>
+            <img src="${p.img}" alt="${p.title}">
+          </div>
+          <h3 style="margin-top:10px">${p.title}</h3>
+          <p style="color:var(--muted);font-size:13px">${p.desc}</p>
+          <div class="meta">
+            <div class="price">Rp${p.price.toLocaleString('id-ID')}</div>
+            <div class="right">
+              <button class="btn ghost" onclick="openModal(${p.id})">Detail</button>
+              <button class="btn" onclick="addToCart(${p.id})">Beli</button>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+    renderProducts(products);
+
+    // Search
+    document.getElementById('searchBtn').addEventListener('click',()=>{
+      const q = document.getElementById('search').value.toLowerCase().trim();
+      const filtered = products.filter(p=>p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      renderProducts(filtered);
+    });
+
+    // Load more (duplicate existing for demo)
+    document.getElementById('loadMore').addEventListener('click',()=>{
+      const nextId = products.length+1;
+      for(let i=0;i<3;i++){
+        products.push({id:nextId+i,title:'Buku Baru '+(nextId+i),price:35000+ (i*5000),desc:'Buku tambahan',img:'https://via.placeholder.com/320x420?text=Buku+Baru+'+(nextId+i)});
+      }
+      renderProducts(products);
+    });
+
+    // Sort
+    document.getElementById('sort').addEventListener('change',function(){
+      const v=this.value; let sorted=[...products];
+      if(v==='price-asc') sorted.sort((a,b)=>a.price-b.price);
+      if(v==='price-desc') sorted.sort((a,b)=>b.price-a.price);
+      renderProducts(sorted);
+    });
+
+    // Modal
+    const modal = document.getElementById('modal');
+    function openModal(id){
+      const p = products.find(x=>x.id===id);
+      document.getElementById('modalImg').src=p.img;
+      document.getElementById('modalTitle').textContent=p.title;
+      document.getElementById('modalDesc').textContent=p.desc;
+      document.getElementById('modalPrice').textContent='Rp'+p.price.toLocaleString('id-ID');
+      document.getElementById('modalAdd').onclick=()=>{addToCart(id);closeModal();}
+      modal.style.display='flex';
+    }
+    function closeModal(){modal.style.display='none'}
+    modal.addEventListener('click',(e)=>{if(e.target===modal)closeModal()});
+
+    // Cart logic
+    let cart = [];
+    function addToCart(id){
+      const p = products.find(x=>x.id===id);
+      const item = cart.find(i=>i.id===id);
+      if(item) item.qty++;
+      else cart.push({id:p.id,title:p.title,price:p.price,img:p.img,qty:1});
+      updateCartUI();
+    }
+    function updateCartUI(){
+      document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
+      const items = document.getElementById('cartItems'); items.innerHTML='';
+      let total=0;
+      cart.forEach(i=>{
+        total += i.price * i.qty;
+        const el = document.createElement('div'); el.className='cart-item';
+        el.innerHTML = `<img src="${i.img}" alt="${i.title}"><div><strong>${i.title}</strong><div>Rp${(i.price).toLocaleString('id-ID')}</div><div>Qty: ${i.qty}</div></div><div class="right"><button class="btn ghost" onclick="removeFromCart(${i.id})">-</button></div>`;
+        items.appendChild(el);
+      });
+      document.getElementById('cartTotal').textContent='Rp'+total.toLocaleString('id-ID');
+    }
+    function removeFromCart(id){
+      const idx = cart.findIndex(i=>i.id===id);
+      if(idx>-1){
+        cart[idx].qty--;
+        if(cart[idx].qty<=0) cart.splice(idx,1);
+      }
+      updateCartUI();
+    }
+
+    // Cart drawer toggles
+    const cartDrawer = document.getElementById('cartDrawer');
+    document.getElementById('openCart').addEventListener('click',()=>{cartDrawer.classList.add('open')});
+    document.getElementById('closeCart').addEventListener('click',()=>{cartDrawer.classList.remove('open')});
+    document.getElementById('checkout').addEventListener('click',()=>{alert('Fitur checkout demo — tambahkan integrasi pembayaran nanti')});
+
+    // Slider auto
+    let slideIndex=0; const slidesEl=document.getElementById('slides'); const dotsEl=document.getElementById('dots');
+    function initSlider(){
+      const slides = slidesEl.children; for(let i=0;i<slides.length;i++){const d=document.createElement('div');d.className='dot';d.onclick=(()=>goTo(i));dotsEl.appendChild(d)}
+      showSlide(0); setInterval(()=>{goTo((slideIndex+1)%slides.length)},4000);
+    }
+    function showSlide(i){
+      slideIndex=i; slidesEl.style.transform = `translateX(-${i*100}%)`;
+      Array.from(dotsEl.children).forEach((d,idx)=>d.classList.toggle('active',idx===i));
+    }
+    function goTo(i){showSlide(i)}
+    initSlider();
+
+    // Sticky navbar shadow
+    const navInner = document.querySelector('.nav-inner');
+    window.addEventListener('scroll',()=>{navInner.classList.toggle('sticky',window.scrollY>10)});
+
+    // Dark mode
+    const darkToggle = document.getElementById('darkToggle');
+    darkToggle.addEventListener('change',()=>{document.body.classList.toggle('dark',darkToggle.checked)});
+
+    // Upload image to create a new product card
+    const uploadBtn = document.getElementById('uploadBtn'); const uploadInput = document.getElementById('uploadImage');
+    uploadBtn.addEventListener('click',()=>uploadInput.click());
+    uploadInput.addEventListener('change',(e)=>{
+      const file = e.target.files[0]; if(!file) return; const reader = new FileReader();
+      reader.onload = function(ev){
+        const id = products.length+1; const url = ev.target.result; products.unshift({id:id,title:'Buku Upload '+id,price:42000,desc:'Produk hasil upload',img:url}); renderProducts(products);
+      }
+      reader.readAsDataURL(file);
+    });
+
+    // Simple persistence to localStorage
+    window.addEventListener('beforeunload',()=>{localStorage.setItem('cart',JSON.stringify(cart));});
+    const savedCart = localStorage.getItem('cart'); if(savedCart) {cart=JSON.parse(savedCart); updateCartUI();}
+
+    // Initial render
+    renderProducts(products);
+
+  </script>
+</body>
+</html>
